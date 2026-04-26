@@ -44,6 +44,6 @@ export interface StoicRefection {
 export interface AuditLog {
   id: string;
   action: string;
-  metadata: any;
+  metadata: Record<string, unknown>;
   timestamp: number;
 }

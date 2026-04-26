@@ -1,18 +1,15 @@
 "use client";
 
-import { useState, useEffect, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { 
+import { useState, useEffect, useMemo, type CSSProperties } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import {
   Activity, 
-  ShieldCheck, 
-  Scale,
   Sun,
   Lock,
   Navigation,
   Globe,
   Heart,
   Share2,
-  AlertTriangle,
   ChevronRight,
   TrendingUp,
   Coins,
@@ -20,7 +17,6 @@ import {
   Zap,
   Shield,
   Brain,
-  Crosshair,
   CircleDashed
 } from 'lucide-react';
 import Link from 'next/link';
@@ -39,15 +35,14 @@ export default function Page() {
     lang, setLang,
     units, setUnits,
     heartRate, setHeartRate,
-    temperature, setTemperature,
+    temperature,
     athleteData, setAthleteData,
-    wallet, setWallet,
+    wallet,
     trainingPlan,
     currentWeek,
     sunlightActive,
     redlineScore,
     mission,
-    coachInsight,
     handleSunlight,
     syncRewards,
   } = useSynapse();
@@ -70,14 +65,12 @@ export default function Page() {
     return () => clearInterval(hrTimer);
   }, [setHeartRate]);
 
-  const glowIntensity = Math.min(athleteData.soberDays / 100, 1);
+  const glowIntensity = Math.min((athleteData?.soberDays || 0) / 100, 1);
   const glowStyle = {
     filter: `drop-shadow(0 0 ${10 + (glowIntensity * 20)}px ${mission?.color || '#A855F7'}66)`,
     borderColor: `${mission?.color || '#A855F7'}33`,
   };
 
-  const localWeight = localizeValue(athleteData.currentWeight, 'weight', units);
-  const targetWeight = localizeValue(athleteData.targetWeight, 'weight', units);
   const localTemp = localizeValue(temperature, 'temp', units);
 
   const cycleLang = () => {
@@ -86,8 +79,11 @@ export default function Page() {
     setLang(next);
   };
 
+  // Extract to avoid repeated optional chaining
+  const nextWorkout = trainingPlan?.[currentWeek - 1]?.workouts?.['Tuesday'];
+
   return (
-    <div className="relative min-h-screen p-6 md:p-10 flex flex-col relative z-10 selection:bg-neon-green selection:text-deep-black overflow-hidden scrollbar-hide">
+    <div className="min-h-screen p-6 md:p-10 flex flex-col relative z-10 selection:bg-neon-green selection:text-white overflow-hidden scrollbar-hide">
       {/* Background Pulse */}
       <motion.div 
         animate={{ opacity: [0.03, 0.08, 0.03] }}
@@ -114,19 +110,19 @@ export default function Page() {
         </div>
         
         <div className="flex flex-wrap gap-4 items-center">
-          <button onClick={() => setShowEconomy(true)} className="glass px-5 py-3 flex items-center gap-2 technical-mono text-[10px] hover:neon-green-text transition-all font-bold group border-synapse-purple/30">
-            <Coins size={14} className="text-synapse-purple" /> {wallet.tokens} <span className="opacity-40">STK</span>
+          <button type="button" onClick={() => setShowEconomy(true)} className="glass px-5 py-3 flex items-center gap-2 technical-mono text-[10px] hover:neon-green-text transition-all font-bold group border-synapse-purple/30">
+            <Coins size={14} className="text-synapse-purple" /> {wallet?.tokens || 0} <span className="opacity-40">STK</span>
           </button>
 
-          <button onClick={() => setShowShare(true)} className="glass px-5 py-3 flex items-center gap-2 technical-mono text-[10px] hover:neon-green-text transition-all font-bold group">
+          <button type="button" onClick={() => setShowShare(true)} className="glass px-5 py-3 flex items-center gap-2 technical-mono text-[10px] hover:neon-green-text transition-all font-bold group">
             <Share2 size={14} className="group-hover:rotate-12 transition-transform" /> {t.share_moment}
           </button>
 
           <div className="flex gap-1">
-            <button onClick={cycleLang} className="glass px-4 py-3 technical-mono text-[10px] font-black flex items-center gap-2 hover:bg-white/5 uppercase">
+            <button type="button" onClick={cycleLang} className="glass px-4 py-3 technical-mono text-[10px] font-black flex items-center gap-2 hover:bg-white/5 uppercase">
               <Globe size={14} /> {lang}
             </button>
-            <button 
+            <button type="button"
               onClick={() => setUnits(u => u === 'metric' ? 'imperial' : 'metric')} 
               className="glass px-4 py-3 technical-mono text-[10px] font-black uppercase tracking-widest hover:bg-white/5"
             >
@@ -162,7 +158,7 @@ export default function Page() {
               
               <div className="flex bg-black/40 p-1 rounded border border-white/5 backdrop-blur-md">
                 {(['DRILL_SERGEANT', 'ZEN_MASTER', 'SCIENTIST'] as CoachPersona[]).map(p => (
-                  <button 
+                  <button type="button"
                     key={p} 
                     onClick={() => setCoachPersona(p)}
                     className={`relative px-3 py-1.5 transition-all text-[8px] technical-mono font-black uppercase tracking-widest flex items-center gap-1.5 ${coachPersona === p ? 'text-white' : 'text-white/20 hover:text-white/40'}`}
@@ -214,8 +210,8 @@ export default function Page() {
                <Zap size={24} className="text-synapse-purple animate-pulse" />
              </div>
              <div className="grid grid-cols-2 gap-4">
-               <button onClick={syncRewards} className="glass py-3 bg-synapse-purple/10 text-white technical-mono text-[9px] font-black uppercase tracking-widest hover:bg-synapse-purple/20 transition-all">SYNC_EARNINGS</button>
-               <button onClick={() => setShowEconomy(true)} className="glass py-3 text-white technical-mono text-[9px] font-black uppercase tracking-widest hover:bg-white/5 transition-all">MARKETPLACE</button>
+               <button type="button" onClick={syncRewards} className="glass py-3 bg-synapse-purple/10 text-white technical-mono text-[9px] font-black uppercase tracking-widest hover:bg-synapse-purple/20 transition-all">SYNC_EARNINGS</button>
+               <button type="button" onClick={() => setShowEconomy(true)} className="glass py-3 text-white technical-mono text-[9px] font-black uppercase tracking-widest hover:bg-white/5 transition-all">MARKETPLACE</button>
              </div>
           </div>
         </div>
@@ -230,6 +226,7 @@ export default function Page() {
           <AnimatePresence>
             {!hasPaid && (
               <motion.div 
+                key="paywall"
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                 className="absolute inset-0 z-40 glass backdrop-blur-xl flex flex-col items-center justify-center p-10 bg-black/70 border-red-500/20"
               >
@@ -239,7 +236,7 @@ export default function Page() {
                   </motion.div>
                   <h2 className="text-2xl font-black technical-mono tracking-[0.4em] text-red-500 uppercase">Neural_Lock</h2>
                   <p className="text-xs technical-mono opacity-50 leading-relaxed max-w-xs mx-auto uppercase leading-loose">Biometrics & Neural-Sync Engine Offline. High-security firewall active.</p>
-                  <button onClick={() => setHasPaid(true)} className="px-10 py-4 bg-red-600 text-white technical-mono text-xs font-black uppercase tracking-[0.3em] hover:bg-red-700 transition-all rounded shadow-2xl">Decrypt_Sync</button>
+                  <button type="button" onClick={() => setHasPaid(true)} className="px-10 py-4 bg-red-600 text-white technical-mono text-xs font-black uppercase tracking-[0.3em] hover:bg-red-700 transition-all rounded shadow-2xl">Decrypt_Sync</button>
                 </div>
               </motion.div>
             )}
@@ -257,12 +254,12 @@ export default function Page() {
             <div className="mb-12">
               <div className="flex justify-between items-end mb-3">
                 <p className="text-xs opacity-50 technical-mono uppercase tracking-[0.2em]">{t.ready_score}</p>
-                <CountUp value={redlineScore} suffix="%" className="text-3xl font-black technical-mono" style={{ color: mission?.color || '#A855F7' }} />
+                <CountUp value={redlineScore || 0} suffix="%" className="text-3xl font-black technical-mono" style={{ color: mission?.color || '#A855F7' }} />
               </div>
               <div className="h-4 bg-white/5 rounded-full overflow-hidden border border-white/10">
                 <motion.div 
                   initial={{ width: 0 }}
-                  animate={{ width: `${redlineScore}%` }}
+                  animate={{ width: `${redlineScore || 0}%` }}
                   className="h-full relative shadow-[0_0_20px_rgba(0,0,0,0.5)]"
                   style={{ backgroundColor: mission?.color || '#A855F7' }}
                 />
@@ -302,9 +299,9 @@ export default function Page() {
             </div>
             
             <div className="grid grid-cols-3 gap-8 mt-auto">
-              <MetricItem label="Recovery" value={`${redlineScore}%`} colorClass="" style={{ color: mission?.color || '#A855F7' }} />
-              <MetricItem label={t.sober_days} value={athleteData.soberDays.toString()} colorClass="synapse-purple-text" />
-              <MetricItem label="Train_Week" value={currentWeek.toString()} colorClass="neon-green-text" />
+              <MetricItem label="Recovery" value={`${redlineScore || 0}%`} style={{ color: mission?.color || '#A855F7' }} />
+              <MetricItem label={t.sober_days} value={(athleteData?.soberDays || 0).toString()} colorClass="synapse-purple-text" />
+              <MetricItem label="Train_Week" value={(currentWeek || 1).toString()} colorClass="neon-green-text" />
             </div>
           </div>
         </motion.div>
@@ -316,7 +313,7 @@ export default function Page() {
             missionColor={mission?.color || '#A855F7'}
             onAnalyze={(bf, ready) => {
               console.log(`VisionLab Ingested: BF ${bf}%, Ready ${ready}`);
-              setAthleteData(d => ({ ...d, chronicLoad: d.chronicLoad + 2 })); // Training morale bonus
+              setAthleteData(d => d ? ({ ...d, chronicLoad: (d.chronicLoad || 0) + 2 }) : d);
             }}
           />
 
@@ -336,9 +333,9 @@ export default function Page() {
             <div className="space-y-4">
                <div>
                   <p className="text-[9px] opacity-40 uppercase technical-mono mb-1">Next Priority Session</p>
-                  {trainingPlan && trainingPlan[currentWeek - 1]?.workouts?.['Tuesday'] ? (
-                    <Link href={`/workout/${trainingPlan[currentWeek - 1].workouts['Tuesday'].id}`} className="text-xs font-bold text-white uppercase italic hover:neon-green-text transition-colors flex items-center gap-2">
-                      {trainingPlan[currentWeek - 1].workouts['Tuesday'].type} : {trainingPlan[currentWeek - 1].workouts['Tuesday'].duration}M <ChevronRight size={10} />
+                  {nextWorkout ? (
+                    <Link href={`/workout/${nextWorkout.id || ''}`} className="text-xs font-bold text-white uppercase italic hover:neon-green-text transition-colors flex items-center gap-2">
+                      {nextWorkout.type || 'Training'} : {nextWorkout.duration || 0}M <ChevronRight size={10} />
                     </Link>
                   ) : (
                     <p className="text-xs text-white/40 uppercase italic">No session scheduled</p>
@@ -368,7 +365,7 @@ export default function Page() {
                    {localTemp.toFixed(1)}°{units === 'metric' ? 'C' : 'F'}
                  </p>
                </div>
-               <button onClick={handleSunlight} className={`flex flex-col items-center gap-1 transition-all ${sunlightActive ? 'neon-green-text' : 'hover:neon-green-text opacity-40'}`}>
+               <button type="button" onClick={handleSunlight} className={`flex flex-col items-center gap-1 transition-all ${sunlightActive ? 'neon-green-text' : 'hover:neon-green-text opacity-40'}`}>
                  <p className="text-[9px] uppercase technical-mono">Sunlight</p>
                  <Sun size={18} />
                </button>
@@ -381,12 +378,13 @@ export default function Page() {
       <AnimatePresence>
         {showShare && (
           <motion.div 
+            key="share-modal"
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             className="fixed inset-0 z-[100] glass backdrop-blur-2xl bg-black/80 flex items-center justify-center p-6"
           >
-            <motion.div initial={{ scale: 0.9, y: 20 }} animate={{ scale: 1, y: 0 }} className="relative w-full max-w-sm">
-              <button onClick={() => setShowShare(false)} className="absolute -top-12 right-0 text-white technical-mono text-[10px] font-black hover:neon-green-text transition-all uppercase">Exit_HUD [X]</button>
-              <ShareableMoment redlineScore={redlineScore} soberStreak={athleteData.soberDays} status={mission?.status || 'ACTIVE'} missionColor={mission?.color || '#A855F7'} />
+            <motion.div key="share-content" initial={{ scale: 0.9, y: 20 }} animate={{ scale: 1, y: 0 }} className="relative w-full max-w-sm">
+              <button type="button" onClick={() => setShowShare(false)} className="absolute -top-12 right-0 text-white technical-mono text-[10px] font-black hover:neon-green-text transition-all uppercase">Exit_HUD [X]</button>
+              <ShareableMoment redlineScore={redlineScore || 0} soberStreak={athleteData?.soberDays || 0} status={mission?.status || 'ACTIVE'} missionColor={mission?.color || '#A855F7'} />
             </motion.div>
           </motion.div>
         )}
@@ -396,11 +394,12 @@ export default function Page() {
       <AnimatePresence>
         {showEconomy && (
           <motion.div 
+            key="economy-modal"
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             className="fixed inset-0 z-[100] glass backdrop-blur-2xl bg-black/90 flex items-center justify-center p-8 overflow-y-auto"
           >
-            <motion.div initial={{ scale: 0.95, y: 30 }} animate={{ scale: 1, y: 0 }} className="relative w-full max-w-2xl glass p-8 border-synapse-purple/30">
-              <button onClick={() => setShowEconomy(false)} className="absolute -top-12 right-0 text-white technical-mono text-[10px] font-black hover:neon-green-text transition-all uppercase">Close_Nexus_Market [X]</button>
+            <motion.div key="economy-content" initial={{ scale: 0.95, y: 30 }} animate={{ scale: 1, y: 0 }} className="relative w-full max-w-2xl glass p-8 border-synapse-purple/30">
+              <button type="button" onClick={() => setShowEconomy(false)} className="absolute -top-12 right-0 text-white technical-mono text-[10px] font-black hover:neon-green-text transition-all uppercase">Close_Nexus_Market [X]</button>
               
               <div className="flex justify-between items-end mb-10 border-b border-white/5 pb-6">
                 <div>
@@ -409,7 +408,7 @@ export default function Page() {
                 </div>
                 <div className="text-right">
                   <p className="text-[10px] technical-mono opacity-40 uppercase mb-1">Available_Credit</p>
-                  <p className="text-4xl font-black technical-mono text-synapse-purple">{wallet.tokens} <span className="text-xs opacity-40">STK</span></p>
+                  <p className="text-4xl font-black technical-mono text-synapse-purple">{wallet?.tokens || 0} <span className="text-xs opacity-40">STK</span></p>
                 </div>
               </div>
 
@@ -421,10 +420,10 @@ export default function Page() {
                       <span className="synapse-purple-text">{item.cost} STK</span>
                     </h4>
                     <p className="text-[10px] opacity-40 leading-relaxed uppercase mb-6">{item.description}</p>
-                    <button 
-                      className={`w-full py-3 technical-mono text-[10px] font-black uppercase tracking-widest transition-all ${wallet.tokens >= item.cost ? 'bg-synapse-purple text-white hover:bg-synapse-purple/80' : 'bg-white/5 text-white/20 cursor-not-allowed'}`}
+                    <button type="button"
+                      className={`w-full py-3 technical-mono text-[10px] font-black uppercase tracking-widest transition-all ${(wallet?.tokens || 0) >= item.cost ? 'bg-synapse-purple text-white hover:bg-synapse-purple/80' : 'bg-white/5 text-white/20 cursor-not-allowed'}`}
                     >
-                      {wallet.tokens >= item.cost ? 'AUTHORIZE_TRADE' : 'INSUFFICIENT_CREDIT'}
+                      {(wallet?.tokens || 0) >= item.cost ? 'AUTHORIZE_TRADE' : 'INSUFFICIENT_CREDIT'}
                     </button>
                   </div>
                 ))}
@@ -444,15 +443,14 @@ export default function Page() {
   );
 }
 
-function CountUp({ value, suffix = "", className = "", style = {} }: { value: number; suffix?: string; className?: string; style?: React.CSSProperties }) {
+function CountUp({ value, suffix = "", className = "", style }: { value: number; suffix?: string; className?: string; style?: CSSProperties }) {
   const [displayValue, setDisplayValue] = useState(0);
 
   useEffect(() => {
-    let start = 0;
     const end = value;
     const duration = 1200;
     const startTime = performance.now();
-    let animationFrameId: number;
+    let animationFrameId: number | undefined;
 
     const update = (now: number) => {
       const elapsed = now - startTime;
@@ -476,13 +474,11 @@ function CountUp({ value, suffix = "", className = "", style = {} }: { value: nu
   return <span className={className} style={style}>{displayValue}{suffix}</span>;
 }
 
-function MetricItem({ label, value, colorClass, style }: { label: string; value: string; colorClass: string; style?: React.CSSProperties }) {
+function MetricItem({ label, value, colorClass, style }: { label: string; value: string; colorClass?: string; style?: CSSProperties }) {
   return (
     <div className="text-center group cursor-pointer">
-      <div className={`text-3xl font-black transition-all group-hover:scale-110 duration-500 ${colorClass}`} style={style}>{value}</div>
+      <div className={`text-3xl font-black transition-all group-hover:scale-110 duration-500 ${colorClass || ''}`} style={style}>{value}</div>
       <div className="text-[9px] technical-mono opacity-40 uppercase tracking-widest mt-1 group-hover:opacity-100 transition-opacity whitespace-nowrap">{label}</div>
     </div>
   );
 }
-
-

@@ -12,53 +12,99 @@
 
 @layer base {
   body {
-    @apply bg-deep-black text-white font-sans antialiased;
+    background-color: var(--color-deep-black);
+    color: white;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: var(--color-neon-green);
+    color: var(--color-deep-black);
   }
 }
 
 @layer components {
   .glass {
-    @apply bg-white/3 backdrop-blur-[20px] border border-white/8 rounded-xl;
+    background-color: rgb(255 255 255 / 0.03);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgb(255 255 255 / 0.08);
+    border-radius: 0.75rem;
   }
 
   .neon-green-text {
-    @apply text-neon-green [text-shadow:0_0_10px_rgba(0,255,65,0.3)];
+    color: var(--color-neon-green);
+    text-shadow: 0 0 10px rgb(0 255 65 / 0.3);
   }
 
   .neon-green-bg {
-    @apply bg-neon-green [box-shadow:0_0_15px_rgba(0,255,65,0.4)];
+    background-color: var(--color-neon-green);
+    box-shadow: 0 0 15px rgb(0 255 65 / 0.4);
   }
 
   .synapse-purple-text {
-    @apply text-synapse-purple [text-shadow:0_0_10px_rgba(112,0,255,0.3)];
+    color: var(--color-synapse-purple);
+    text-shadow: 0 0 10px rgb(112 0 255 / 0.3);
   }
 
   .synapse-purple-bg {
-    @apply bg-synapse-purple [box-shadow:0_0_15px_rgba(112,0,255,0.4)];
+    background-color: var(--color-synapse-purple);
+    box-shadow: 0 0 15px rgb(112 0 255 / 0.4);
   }
 
   .technical-mono {
-    @apply font-mono tracking-widest;
+    font-family: var(--font-mono);
+    letter-spacing: 0.05em;
   }
 
   .hud-border {
-    @apply relative;
+    position: relative;
   }
 
   .hud-border::before {
     content: '';
-    @apply absolute top-0 left-0 w-2.5 h-2.5 border-t-2 border-l-2 border-white/30;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0.625rem;
+    height: 0.625rem;
+    border-top: 2px solid rgb(255 255 255 / 0.3);
+    border-left: 2px solid rgb(255 255 255 / 0.3);
+    border-top-left-radius: 0.75rem;
   }
 
   .hud-border::after {
     content: '';
-    @apply absolute bottom-0 right-0 w-2.5 h-2.5 border-b-2 border-r-2 border-white/30;
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 0.625rem;
+    height: 0.625rem;
+    border-right: 2px solid rgb(255 255 255 / 0.3);
+    border-bottom: 2px solid rgb(255 255 255 / 0.3);
+    border-bottom-right-radius: 0.75rem;
   }
 
   .scanline {
-    @apply w-full h-full pointer-events-none absolute top-0 left-0 z-50;
+    position: absolute;
+    inset: 0;
+    z-index: 50;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
     background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%), 
                 linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
     background-size: 100% 2px, 3px 100%;
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
   }
 }

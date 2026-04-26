@@ -4,12 +4,8 @@ import { use, useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   ArrowLeft, 
-  Clock, 
   Zap, 
-  MapPin, 
-  FileText, 
   Target, 
-  Activity, 
   ShieldCheck, 
   Waves, 
   Bike, 
@@ -27,10 +23,19 @@ export default function WorkoutBriefingPage({ params }: { params: Promise<{ id: 
   const { trainingPlan, redlineScore, mission } = useSynapse();
   const [showLogger, setShowLogger] = useState(false);
   const [coachPersona, setCoachPersona] = useState<CoachPersona>('DRILL_SERGEANT');
-  
-  // Find workout in plan
-  const allWorkouts = trainingPlan.flatMap(week => Object.values(week.workouts));
-  const workout = allWorkouts.find(w => w.id === workoutId);
+  const [mountedTs, setMountedTs] = useState<string>('');
+
+  // Avoid hydration mismatch on timestamp
+  useEffect(() => {
+    setMountedTs(Date.now().toString());
+  }, []);
+
+  const missionColor = mission?.color || '#A855F7';
+  const score = redlineScore ?? 0;
+
+  // Safe traversal — trainingPlan or week.workouts may be undefined
+  const allWorkouts = (trainingPlan ?? []).flatMap(week => Object.values(week?.workouts ?? {}));
+  const workout = allWorkouts.find(w => w?.id === workoutId);
 
   if (!workout) {
     return (
@@ -42,7 +47,7 @@ export default function WorkoutBriefingPage({ params }: { params: Promise<{ id: 
     );
   }
 
-  const coachAdvice = getCoachTip(coachPersona, redlineScore);
+  const coachAdvice = getCoachTip(coachPersona, score);
 
   return (
     <div className="relative min-h-screen p-6 md:p-10 flex flex-col z-10 selection:bg-neon-green selection:text-deep-black bg-deep-black overflow-hidden">
@@ -51,7 +56,7 @@ export default function WorkoutBriefingPage({ params }: { params: Promise<{ id: 
         animate={{ opacity: [0.03, 0.08, 0.03] }}
         transition={{ duration: 4, repeat: Infinity }}
         className="fixed inset-0 pointer-events-none z-0"
-        style={{ background: `radial-gradient(circle at 50% 50%, ${mission.color}22 0%, transparent 70%)` }}
+        style={{ background: `radial-gradient(circle at 50% 50%, ${missionColor}22 0%, transparent 70%)` }}
       />
       
       <div className="fixed inset-0 scanline opacity-[0.05] pointer-events-none z-0" />
@@ -84,10 +89,10 @@ export default function WorkoutBriefingPage({ params }: { params: Promise<{ id: 
 
             <div className="relative z-10">
                <div className="flex items-center gap-4 mb-4">
-                  <span className="px-3 py-1 bg-white/10 glass technical-mono text-[9px] font-black uppercase tracking-widest" style={{ color: mission.color }}>
+                  <span className="px-3 py-1 bg-white/10 glass technical-mono text-[9px] font-black uppercase tracking-widest" style={{ color: missionColor }}>
                     {workout.type} Protocol
                   </span>
-                  <span className="text-[10px] technical-mono opacity-40 uppercase tracking-widest">TS: {new Date().getTime()}</span>
+                  <span className="text-[10px] technical-mono opacity-40 uppercase tracking-widest">TS: {mountedTs || 'SYNCING...'}</span>
                </div>
                <h1 className="text-5xl md:text-7xl font-black technical-mono italic uppercase tracking-tighter mb-4">
                   {workout.description}
@@ -101,7 +106,7 @@ export default function WorkoutBriefingPage({ params }: { params: Promise<{ id: 
                   </div>
                   <div className="space-y-1">
                     <p className="text-[10px] technical-mono opacity-40 uppercase tracking-widest font-bold">Strain_Level</p>
-                    <p className="text-3xl font-black technical-mono flex items-baseline gap-2" style={{ color: workout.intensity > 7 ? '#FF0000' : '#39FF14' }}>
+                    <p className="text-3xl font-black technical-mono flex items-baseline gap-2" style={{ color: (workout.intensity ?? 0) > 7 ? '#FF0000' : '#39FF14' }}>
                        {workout.intensity}<span className="text-xs opacity-40 italic">/10</span>
                     </p>
                   </div>
@@ -129,7 +134,7 @@ export default function WorkoutBriefingPage({ params }: { params: Promise<{ id: 
                        <p className="text-[9px] technical-mono opacity-40 uppercase font-black">Set_Structure</p>
                        <ul className="space-y-1">
                          {workout.metrics?.swimSets?.map((s, i) => (
-                           <li key={i} className="text-xs technical-mono uppercase font-black flex items-center gap-2">
+                           <li key={`swim-${i}`} className="text-xs technical-mono uppercase font-black flex items-center gap-2">
                              <div className="w-1 h-1 bg-neon-green" /> {s}
                            </li>
                          ))}
@@ -137,7 +142,7 @@ export default function WorkoutBriefingPage({ params }: { params: Promise<{ id: 
                     </div>
                     <div className="flex justify-between items-end border-t border-white/5 pt-4">
                        <span className="text-[9px] technical-mono opacity-40 uppercase font-black">Stroke_Rate</span>
-                       <span className="text-xl font-black technical-mono italic">{workout.metrics?.strokeRate}</span>
+                       <span className="text-xl font-black technical-mono italic">{workout.metrics?.strokeRate ?? '--'}</span>
                     </div>
                   </div>
                 ) : (
@@ -146,7 +151,7 @@ export default function WorkoutBriefingPage({ params }: { params: Promise<{ id: 
                        <p className="text-[9px] technical-mono opacity-40 uppercase font-black">Tactical_Zones</p>
                        <div className="space-y-3">
                          {workout.metrics?.zones?.map((z, i) => (
-                           <div key={i} className="glass p-3 border-l-2 border-neon-green bg-white/[0.02]">
+                           <div key={`zone-${i}`} className="glass p-3 border-l-2 border-neon-green bg-white/[0.02]">
                              <p className="text-xs font-black technical-mono italic">{z.target}</p>
                              <p className="text-[10px] technical-mono opacity-40 uppercase font-black">{z.details}</p>
                            </div>
@@ -155,7 +160,7 @@ export default function WorkoutBriefingPage({ params }: { params: Promise<{ id: 
                     </div>
                     <div className="flex justify-between items-end border-t border-white/5 pt-4">
                        <span className="text-[9px] technical-mono opacity-40 uppercase font-black">{workout.type === 'BIKE' ? 'WATT_CEILING' : 'PACE_WINDOW'}</span>
-                       <span className="text-xl font-black technical-mono italic">{workout.metrics?.power || workout.metrics?.pace}</span>
+                       <span className="text-xl font-black technical-mono italic">{workout.metrics?.power ?? workout.metrics?.pace ?? '--'}</span>
                     </div>
                   </div>
                 )}
@@ -178,7 +183,7 @@ export default function WorkoutBriefingPage({ params }: { params: Promise<{ id: 
                 </div>
                 <div className="flex-grow flex flex-col justify-center">
                    <p className="text-sm font-black technical-mono uppercase italic leading-relaxed text-white/80">
-                     &quot;{coachAdvice.content}&quot;
+                     &quot;{coachAdvice?.content ?? 'Awaiting neural sync...'}&quot;
                    </p>
                 </div>
                 <div className="mt-8 pt-4 border-t border-white/5 flex gap-2">
@@ -202,7 +207,7 @@ export default function WorkoutBriefingPage({ params }: { params: Promise<{ id: 
                  exit={{ opacity: 0, scale: 0.95 }}
                  className="flex flex-col gap-4"
                >
-                 <button 
+                 <button type="button"
                   onClick={() => setShowLogger(true)}
                   className="w-full py-10 bg-neon-green text-black font-black technical-mono text-lg uppercase tracking-[0.3em] flex flex-col items-center justify-center gap-4 group hover:scale-[1.02] transition-all shadow-[0_0_50px_rgba(57,255,20,0.15)]"
                  >
@@ -217,7 +222,7 @@ export default function WorkoutBriefingPage({ params }: { params: Promise<{ id: 
                       <Info size={14} className="opacity-40" /> Safety_Protocol
                     </h4>
                     <p className="text-[9px] technical-mono opacity-40 uppercase leading-loose font-bold">
-                       Neural Redline is at <span className="text-white">{redlineScore}%</span>. Ensure hydration levels are verified before engagement. If heart rate exceeds 180bpm, abort protocol immediately.
+                       Neural Redline is at <span className="text-white">{score}%</span>. Ensure hydration levels are verified before engagement. If heart rate exceeds 180bpm, abort protocol immediately.
                     </p>
                  </div>
                </motion.div>
@@ -236,7 +241,7 @@ export default function WorkoutBriefingPage({ params }: { params: Promise<{ id: 
                     setShowLogger(false);
                   }} 
                  />
-                 <button 
+                 <button type="button"
                   onClick={() => setShowLogger(false)}
                   className="w-full mt-4 py-4 glass technical-mono text-[9px] font-black uppercase tracking-widest opacity-40 hover:opacity-100 transition-all"
                  >

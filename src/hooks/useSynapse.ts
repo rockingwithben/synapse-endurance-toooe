@@ -1,13 +1,14 @@
 "use client";
 
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { AthleteData, calculateRedlineScore, generateMission } from '../lib/intelligence';
 import { calculateCognitiveFogPenalty, calculateSunlightBonus } from '../lib/circadian';
 import { TechLang } from '../lib/i18n';
-import { generateAutoCoachInsight, CoachingInsight } from '../lib/coach';
+import { generateAutoCoachInsight } from '../lib/coach';
 import { WalletState, calculatePoSWRewards } from '../lib/economy';
-import { generateBaseIronmanPlan, pivotWorkout, TrainingWeek } from '../lib/training';
-import { calculateFueling, FuelingPlan } from '../lib/fueling';
+import { generateBaseIronmanPlan, TrainingWeek } from '../lib/training';
+import { calculateFueling } from '../lib/fueling';
+import { MetricEntry, MissionLog } from '../lib/schema';
 import { getProductivitySuggestion } from '../lib/synergy';
 
 /**
@@ -23,7 +24,7 @@ export function useSynapse() {
   // 2. Core Biometrics
   const [heartRate, setHeartRate] = useState(62);
   const [temperature, setTemperature] = useState(34);
-  const [sleepHistory, setSleepHistory] = useState([6.5, 6.8, 6.2, 7.1, 6.4]);
+  const [sleepHistory] = useState([6.5, 6.8, 6.2, 7.1, 6.4]);
   const [sunlightActive, setSunlightActive] = useState(false);
   const [focusBonus, setFocusBonus] = useState(0);
 
@@ -37,11 +38,11 @@ export function useSynapse() {
   });
 
   // 3.1 Security & Referrals
-  const [auditLogs, setAuditLogs] = useState<any[]>([]);
+  const [auditLogs] = useState<string[]>([]);
   const [referrals, setReferrals] = useState(0);
 
   // 4. Training & Fueling Engine
-  const [trainingPlan, setTrainingPlan] = useState<TrainingWeek[]>(generateBaseIronmanPlan());
+  const [trainingPlan] = useState<TrainingWeek[]>(generateBaseIronmanPlan());
   const currentWeek = useMemo(() => Math.ceil(athleteData.acuteLoad / 20) || 1, [athleteData.acuteLoad]);
   
   const currentWorkout = useMemo(() => {
@@ -78,14 +79,14 @@ export function useSynapse() {
   const mission = useMemo(() => generateMission(redlineScore, temperature, lang), [redlineScore, temperature, lang]);
 
   const coachInsight = useMemo(() => {
-    const mockMetrics = sleepHistory.map((s, i) => ({
+    const mockMetrics: MetricEntry[] = sleepHistory.map((s, i) => ({
       userId: 'user1',
       timestamp: Date.now() - i * 24 * 60 * 60 * 1000,
       date: new Date(Date.now() - i * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
       type: 'sleep' as const,
       value: s
     }));
-    const mockHistory = Array.from({ length: 5 }).map((_, i) => ({
+    const mockHistory: MissionLog[] = Array.from({ length: 5 }).map((_, i) => ({
       userId: 'user1',
       missionId: `m${i}`,
       date: '2024-01-01',
@@ -95,7 +96,7 @@ export function useSynapse() {
       completed: true,
       timestamp: Date.now() - i * 24 * 60 * 60 * 1000
     }));
-    return generateAutoCoachInsight(mockMetrics, (mockHistory as any));
+    return generateAutoCoachInsight(mockMetrics, mockHistory);
   }, [sleepHistory]);
 
   // 7. Actions

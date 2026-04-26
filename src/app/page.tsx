@@ -1,7 +1,8 @@
 "use client";
 
 import { motion } from 'motion/react';
-import { Zap, ShieldCheck, Activity, Globe, Lock, ChevronRight, TrendingUp } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { Zap, ShieldCheck, Globe, ChevronRight, TrendingUp } from 'lucide-react';
 import Link from 'next/link';
 
 export default function LandingPage() {
@@ -94,7 +95,7 @@ export default function LandingPage() {
   );
 }
 
-function FeatureCard({ icon, title, desc }: { icon: any, title: string, desc: string }) {
+function FeatureCard({ icon, title, desc }: { icon: ReactNode, title: string, desc: string }) {
   return (
     <div className="p-8 glass hud-border text-left group hover:bg-white/[0.02] transition-all">
       <div className="mb-6 p-3 w-fit bg-white/5 rounded-lg border border-white/10 group-hover:scale-110 transition-transform">

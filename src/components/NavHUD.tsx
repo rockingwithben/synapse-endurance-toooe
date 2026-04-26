@@ -2,18 +2,14 @@
 
 import { motion } from 'motion/react';
 import { 
-  Zap, 
-  Users, 
   Coins, 
-  Activity, 
   Settings, 
-  ShieldCheck, 
   LayoutDashboard,
   Dumbbell,
   Shield,
-  Trophy,
   Package,
-  Terminal
+  Terminal,
+  Trophy
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';

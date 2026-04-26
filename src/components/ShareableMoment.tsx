@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from 'motion/react';
-import { Share2, Instagram, Twitter, Globe, Zap } from 'lucide-react';
+import { Instagram, Globe, Zap } from 'lucide-react';
 import { generateMilestone, getViralSharableData } from '@/src/lib/viral-gen';
 
 interface ShareableMomentProps {

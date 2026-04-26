@@ -1,12 +1,19 @@
 "use client";
 
 import { motion } from 'motion/react';
-import { Users, TrendingUp, Trophy, Zap, Globe, Share2, Activity } from 'lucide-react';
+import { Users, Trophy, Zap, Globe, Share2 } from 'lucide-react';
 import { useSynapse } from '@/src/hooks/useSynapse';
 import { GLOBAL_LEADERBOARD_MOCK, SQUAD_CHALLENGES } from '@/src/lib/squads';
 
+function formatLastActive(ts: string | number | undefined): string {
+  if (!ts) return '--:--';
+  const d = new Date(ts);
+  return isNaN(d.getTime()) ? '--:--' : d.toLocaleTimeString();
+}
+
 export default function SquadsPage() {
-  const { mission, lang } = useSynapse();
+  const { mission } = useSynapse();
+  const missionColor = mission?.color || '#A855F7';
 
   return (
     <div className="relative min-h-screen p-6 md:p-10 flex flex-col z-10 selection:bg-neon-green selection:text-deep-black overflow-hidden bg-deep-black">
@@ -15,7 +22,7 @@ export default function SquadsPage() {
         animate={{ opacity: [0.03, 0.08, 0.03] }}
         transition={{ duration: 4, repeat: Infinity }}
         className="fixed inset-0 pointer-events-none z-0"
-        style={{ background: `radial-gradient(circle at 50% 50%, ${mission.color}22 0%, transparent 70%)` }}
+        style={{ background: `radial-gradient(circle at 50% 50%, ${missionColor}22 0%, transparent 70%)` }}
       />
 
       <header className="relative z-10 flex justify-between items-end mb-12">
@@ -28,7 +35,7 @@ export default function SquadsPage() {
             <span className="text-[10px] technical-mono neon-green-text font-bold uppercase tracking-widest">REAL_TIME_SYNC: ACTIVE</span>
           </div>
         </div>
-        <button className="glass px-6 py-3 technical-mono text-[10px] font-black uppercase tracking-widest flex items-center gap-2 hover:bg-white/5">
+        <button type="button" className="glass px-6 py-3 technical-mono text-[10px] font-black uppercase tracking-widest flex items-center gap-2 hover:bg-white/5">
           <Share2 size={14} /> SHARE_GLOBAL_RANK
         </button>
       </header>
@@ -52,13 +59,17 @@ export default function SquadsPage() {
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: index * 0.1 }}
                   key={member.uid} 
-                  className={`p-6 glass border flex items-center justify-between group hover:border-${index === 0 ? 'neon-green' : 'white'}/30 transition-all ${index === 0 ? 'border-neon-green/20 bg-neon-green/5' : 'border-white/5'}`}
+                  className={`p-6 glass border flex items-center justify-between group transition-all ${
+                    index === 0
+                      ? 'border-neon-green/20 bg-neon-green/5 hover:border-neon-green/30'
+                      : 'border-white/5 hover:border-white/30'
+                  }`}
                 >
                   <div className="flex items-center gap-6">
                     <span className="text-2xl font-black technical-mono opacity-20 w-8">{index + 1}</span>
                     <div>
                       <p className="text-sm font-black technical-mono uppercase tracking-widest group-hover:text-neon-green transition-colors">{member.displayName}</p>
-                      <p className="text-[9px] technical-mono opacity-40 uppercase mt-0.5">Last_Sync: {new Date(member.lastActive).toLocaleTimeString()}</p>
+                      <p className="text-[9px] technical-mono opacity-40 uppercase mt-0.5">Last_Sync: {formatLastActive(member.lastActive)}</p>
                     </div>
                   </div>
                   <div className="text-right">
@@ -109,7 +120,7 @@ export default function SquadsPage() {
              <p className="text-[10px] technical-mono opacity-40 uppercase tracking-widest mb-4 leading-relaxed">
                Winning squads receive exclusive <br /> PRO-TIER neural HUD skins.
              </p>
-             <button className="w-full py-4 bg-white/5 border border-white/10 technical-mono text-[10px] font-black uppercase tracking-widest hover:bg-white/10 transition-all">
+             <button type="button" className="w-full py-4 bg-white/5 border border-white/10 technical-mono text-[10px] font-black uppercase tracking-widest hover:bg-white/10 transition-all">
                CREATE_NEW_SQUAD
              </button>
           </div>

@@ -1,0 +1,138 @@
+name: Quality Check
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  security-scan:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18.x'
+        cache: 'npm'
+
+    - name: Install dependencies
+      run: npm ci
+
+    - name: Run npm audit
+      run: npm audit --audit-level moderate
+      continue-on-error: true
+
+    - name: Run dependency check
+      uses: dependency-check-action/dependency-check-action@v2
+      with:
+        project-path: './'
+        fail-on: severity
+        severity-level: medium
+
+  code-quality:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18.x'
+        cache: 'npm'
+
+    - name: Install dependencies
+      run: npm ci
+
+    - name: Run ESLint
+      run: npm run lint
+      continue-on-error: true
+
+    - name: Run TypeScript check
+      run: npx tsc --noEmit
+      continue-on-error: true
+
+    - name: Check code complexity
+      run: npx plato -r -d complexity-report -t "Synapse Mission Control" -l js src/
+      continue-on-error: true
+
+    - name: Upload complexity report
+      uses: actions/upload-artifact@v3
+      with:
+        name: complexity-report
+        path: complexity-report/
+
+  performance-test:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18.x'
+        cache: 'npm'
+
+    - name: Install dependencies
+      run: npm ci
+
+    - name: Install Lighthouse CI
+      run: npm install -g @lhci/cli@0.12.x
+
+    - name: Run Lighthouse CI
+      run: lhci autorun
+      env:
+        LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
+
+    - name: Upload performance results
+      uses: actions/upload-artifact@v3
+      with:
+        name: performance-report
+        path: .lighthouseci/
+
+  quality-gate:
+    needs: [security-scan, code-quality, performance-test]
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18.x'
+        cache: 'npm'
+
+    - name: Install dependencies
+      run: npm ci
+
+    - name: Download complexity report
+      uses: actions/download-artifact@v3
+      with:
+        name: complexity-report
+        path: ./
+
+    - name: Download performance report
+      uses: actions/download-artifact@v3
+      with:
+        name: performance-report
+        path: ./
+
+    - name: Check quality gate
+      run: |
+        # 这里可以添加更复杂的质量门检查逻辑
+        echo "Running quality gate checks..."
+
+        # 检查测试覆盖率
+        if [ -f "coverage/lcov.info" ]; then
+          npm install -g codecov-cli
+          codecov --token=${{ secrets.CODECOV_TOKEN }} --file=coverage/lcov.info --flags=quality-gate
+        fi
+
+        echo "Quality gate checks completed"

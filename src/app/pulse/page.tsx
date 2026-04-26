@@ -4,30 +4,39 @@ import { motion } from 'motion/react';
 import { 
   Zap, 
   Terminal, 
-  Activity, 
-  MapPin, 
   TrendingUp, 
   Heart, 
   MessageSquare,
   ShieldCheck 
 } from 'lucide-react';
 
+type PulseType = 'MILESTONE' | 'SALUTE' | 'ACHIEVEMENT';
+
 interface PulseEvent {
   id: string;
-  type: 'MILESTONE' | 'SALUTE' | 'ACHIEVEMENT';
+  type: PulseType;
   user: string;
   squad: string;
   content: string;
   timestamp: string;
 }
 
-export default function PulseFeed() {
-  const events: PulseEvent[] = [
-    { id: '1', type: 'MILESTONE', user: 'OPERATIVE_09', squad: 'NEON_LIONS', content: 'COMPLETED: High_Intensity_Bike // 180M @ 240W', timestamp: '2M_AGO' },
-    { id: '2', type: 'ACHIEVEMENT', user: 'PILOT_X', squad: 'BLACK_OPS', content: 'REACHED: 100_DAY_SOBER_PEAK', timestamp: '14M_AGO' },
-    { id: '3', type: 'SALUTE', user: 'CMDR_LOGAN', squad: 'NEON_LIONS', content: 'SALUTED: ATHLETE_23 on 42.2KM RUN', timestamp: '55M_AGO' },
-  ];
+const EVENTS: PulseEvent[] = [
+  { id: '1', type: 'MILESTONE', user: 'OPERATIVE_09', squad: 'NEON_LIONS', content: 'COMPLETED: High_Intensity_Bike // 180M @ 240W', timestamp: '2M_AGO' },
+  { id: '2', type: 'ACHIEVEMENT', user: 'PILOT_X', squad: 'BLACK_OPS', content: 'REACHED: 100_DAY_SOBER_PEAK', timestamp: '14M_AGO' },
+  { id: '3', type: 'SALUTE', user: 'CMDR_LOGAN', squad: 'NEON_LIONS', content: 'SALUTED: ATHLETE_23 on 42.2KM RUN', timestamp: '55M_AGO' },
+];
 
+function getTypeColor(type: PulseType): string {
+  switch (type) {
+    case 'MILESTONE': return 'text-neon-green';
+    case 'ACHIEVEMENT': return 'text-synapse-purple';
+    case 'SALUTE': return 'text-cyan-400';
+    default: return 'text-white';
+  }
+}
+
+export default function PulseFeed() {
   return (
     <div className="relative min-h-screen bg-deep-black text-white p-6 md:p-10 flex flex-col font-mono selection:bg-neon-green">
       <div className="absolute inset-0 scanline opacity-5 pointer-events-none" />
@@ -46,7 +55,7 @@ export default function PulseFeed() {
       </header>
 
       <main className="flex-grow max-w-4xl mx-auto w-full space-y-4 relative z-10">
-         {events.map((event, idx) => (
+         {EVENTS.map((event, idx) => (
            <motion.div 
              key={event.id}
              initial={{ opacity: 0, x: -20 }}
@@ -57,7 +66,7 @@ export default function PulseFeed() {
               <div className="flex justify-between items-start mb-4">
                  <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center border border-white/10">
-                       <Zap size={16} className={`${event.type === 'MILESTONE' ? 'text-neon-green' : 'text-synapse-purple'}`} />
+                       <Zap size={16} className={getTypeColor(event.type)} />
                     </div>
                     <div>
                        <p className="text-xs font-black uppercase technical-mono flex items-center gap-2">
@@ -67,10 +76,10 @@ export default function PulseFeed() {
                     </div>
                  </div>
                  <div className="flex gap-2">
-                    <button className="p-2 glass hud-border hover:bg-neon-green/10 transition-all group/salute">
+                    <button type="button" className="p-2 glass hud-border hover:bg-neon-green/10 transition-all group/salute">
                        <ShieldCheck size={14} className="group-hover/salute:text-neon-green" />
                     </button>
-                    <button className="p-2 glass hud-border hover:bg-white/10 transition-all">
+                    <button type="button" className="p-2 glass hud-border hover:bg-white/10 transition-all">
                        <MessageSquare size={14} />
                     </button>
                  </div>

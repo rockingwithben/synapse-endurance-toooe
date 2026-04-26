@@ -6,7 +6,6 @@ import {
   Droplets, 
   Thermometer, 
   MapPin, 
-  Heart,
   Sparkles,
   Waves
 } from 'lucide-react';
@@ -14,8 +13,10 @@ import { useSynapse } from '@/src/hooks/useSynapse';
 
 export default function RecoveryHub() {
   const { redlineScore, mission } = useSynapse();
+  const score = redlineScore ?? 0;
+  const missionColor = mission?.color || '#A855F7';
   
-  const recoveryProcotol = redlineScore < 40 ? {
+  const recoveryProtocol = score < 40 ? {
     title: "EXTREME RECOVERY MODE",
     recs: ["30min Epsom Salt Bath", "Gentle Yin Yoga", "Saigon Ice Bath (Alpha Health)"],
     stretches: ["Child's Pose (3min)", "Legs up Wall (10min)", "Pigeon Stretch (2min/side)"]
@@ -32,7 +33,7 @@ export default function RecoveryHub() {
         animate={{ opacity: [0.03, 0.08, 0.03] }}
         transition={{ duration: 4, repeat: Infinity }}
         className="fixed inset-0 pointer-events-none z-0"
-        style={{ background: `radial-gradient(circle at 50% 50%, ${mission.color}22 0%, transparent 70%)` }}
+        style={{ background: `radial-gradient(circle at 50% 50%, ${missionColor}22 0%, transparent 70%)` }}
       />
 
       <header className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-end mb-12 gap-4">
@@ -42,7 +43,7 @@ export default function RecoveryHub() {
             <span className="text-white/20 text-xs technical-mono tracking-[0.4em] hidden sm:inline self-end mb-2">NEURAL_RESET_LAB</span>
           </h1>
           <div className="flex gap-4 mt-2">
-            <span className="text-[10px] technical-mono neon-green-text font-bold uppercase tracking-widest">SYSTEM_STATUS: {recoveryProcotol.title}</span>
+            <span className="text-[10px] technical-mono neon-green-text font-bold uppercase tracking-widest">SYSTEM_STATUS: {recoveryProtocol.title}</span>
           </div>
         </div>
       </header>
@@ -57,12 +58,12 @@ export default function RecoveryHub() {
             </div>
             
             <div className="space-y-4">
-              {recoveryProcotol.stretches.map((s, i) => (
+              {recoveryProtocol.stretches.map((s, i) => (
                 <motion.div 
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.1 }}
-                  key={i} 
+                  key={`${recoveryProtocol.title}-${i}`} 
                   className="p-6 glass border border-white/5 flex justify-between items-center group hover:border-synapse-purple/30 transition-all cursor-pointer"
                 >
                   <div className="flex items-center gap-4">
@@ -87,7 +88,7 @@ export default function RecoveryHub() {
                 category="ICE_BATH // CRYOTHERAPY" 
                 title="Alpha Health Saigon" 
                 desc="District 2 // Biohacking Haven"
-                active={redlineScore < 40}
+                active={score < 40}
               />
               <LocationItem 
                 category="STRETCH // MOBILITY" 
@@ -105,7 +106,7 @@ export default function RecoveryHub() {
           <div className="glass p-8 hud-border flex flex-col justify-center items-center text-center">
             <Waves className="opacity-20 mb-4" size={32} />
             <p className="text-[10px] technical-mono opacity-40 uppercase tracking-widest mb-2 font-bold italic">Neural Resilience Index</p>
-            <p className="text-5xl font-black technical-mono tracking-tighter" style={{ color: mission.color }}>{(redlineScore * 0.82).toFixed(1)}%</p>
+            <p className="text-5xl font-black technical-mono tracking-tighter" style={{ color: missionColor }}>{(score * 0.82).toFixed(1)}%</p>
           </div>
         </div>
       </main>

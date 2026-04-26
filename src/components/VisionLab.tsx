@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useRef, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { Camera, Scan, Upload, Activity, ShieldCheck, AlertCircle } from 'lucide-react';
+import { useState } from 'react';
+import { motion } from 'motion/react';
+import { Camera, Scan, Activity, ShieldCheck } from 'lucide-react';
 
 interface VisionLabProps {
   onAnalyze: (bodyFat: number, visualReadyScore: number) => void;
@@ -13,7 +13,6 @@ export default function VisionLab({ onAnalyze, missionColor }: VisionLabProps) {
   const [isScanning, setIsScanning] = useState(false);
   const [progress, setProgress] = useState(0);
   const [results, setResults] = useState<{ bf: number; ready: number } | null>(null);
-  const [showCamera, setShowCamera] = useState(false);
 
   const startScan = () => {
     setIsScanning(true);

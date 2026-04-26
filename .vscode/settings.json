@@ -1,0 +1,10 @@
+{
+    "js/ts.implicitProjectConfig.experimentalDecorators": true,
+    "json.format.keepLines": true,
+    "json.schemas": [
+
+    ],
+    "json.trace.server": "messages",
+    "jetbrainsAI.chat.collectExplorationResults": true,
+    "jetbrainsAI.chat.useCodeSnippetsSoftWrap": true
+}

@@ -22,7 +22,7 @@ export default function ProfilePage() {
         animate={{ opacity: [0.03, 0.08, 0.03] }}
         transition={{ duration: 4, repeat: Infinity }}
         className="fixed inset-0 pointer-events-none z-0"
-        style={{ background: `radial-gradient(circle at 50% 50%, ${mission.color}22 0%, transparent 70%)` }}
+        style={{ background: `radial-gradient(circle at 50% 50%, ${mission?.color}22 0%, transparent 70%)` }}
       />
 
       <header className="relative z-10 flex justify-between items-end mb-12">
@@ -69,7 +69,7 @@ export default function ProfilePage() {
              <p className="text-[10px] technical-mono opacity-40 uppercase tracking-widest mb-4 leading-loose">
                Biometric encryption is AES-512 active. <br /> All nodes localized.
              </p>
-             <button className="w-full py-4 glass border border-red-500/20 text-red-500 hover:bg-red-500/10 technical-mono text-[10px] font-black uppercase tracking-widest transition-all gap-2 flex items-center justify-center">
+             <button type="button" className="w-full py-4 glass border border-red-500/20 text-red-500 hover:bg-red-500/10 technical-mono text-[10px] font-black uppercase tracking-widest transition-all gap-2 flex items-center justify-center">
                <LogOut size={14} /> DEAUTHORIZE_OS
              </button>
           </div>
@@ -84,10 +84,10 @@ export default function ProfilePage() {
              <p className="text-[10px] technical-mono opacity-40 uppercase tracking-widest mb-8">Status: SUBSCRIPTION_ACTIVE</p>
              
              <div className="space-y-4">
-                <button onClick={() => initStripeSession('BLACK_OPS')} className="w-full py-3 glass flex items-center justify-between px-4 technical-mono text-[9px] font-black uppercase tracking-widest hover:bg-white/5 transition-all">
+                <button type="button" onClick={() => initStripeSession('BLACK_OPS')} className="w-full py-3 glass flex items-center justify-between px-4 technical-mono text-[9px] font-black uppercase tracking-widest hover:bg-white/5 transition-all">
                   Manage_Stripe <ExternalLink size={12} />
                 </button>
-                <button onClick={() => initSolanaPayment('BLACK_OPS')} className="w-full py-3 glass flex items-center justify-between px-4 technical-mono text-[9px] font-black uppercase tracking-widest hover:bg-white/5 transition-all">
+                <button type="button" onClick={() => initSolanaPayment('BLACK_OPS')} className="w-full py-3 glass flex items-center justify-between px-4 technical-mono text-[9px] font-black uppercase tracking-widest hover:bg-white/5 transition-all">
                   Solana_Renew <ExternalLink size={12} />
                 </button>
              </div>
@@ -102,7 +102,7 @@ export default function ProfilePage() {
              </h3>
 
              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-               <button onClick={cycleLang} className="p-8 glass hud-border group hover:bg-white/[0.02] flex flex-col text-left transition-all">
+               <button type="button" onClick={cycleLang} className="p-8 glass hud-border group hover:bg-white/[0.02] flex flex-col text-left transition-all">
                   <div className="flex justify-between items-center mb-6">
                     <Globe size={24} className="opacity-20 group-hover:synapse-purple-text transition-colors" />
                     <span className="text-[10px] technical-mono font-black synapse-purple-text uppercase tracking-widest">Global_Sync</span>
@@ -111,7 +111,7 @@ export default function ProfilePage() {
                   <p className="text-3xl font-black technical-mono mt-auto uppercase italic">{lang}</p>
                </button>
 
-               <button onClick={() => setUnits(u => u === 'metric' ? 'imperial' : 'metric')} className="p-8 glass hud-border group hover:bg-white/[0.02] flex flex-col text-left transition-all text-left">
+               <button type="button" onClick={() => setUnits(u => u === 'metric' ? 'imperial' : 'metric')} className="p-8 glass hud-border group hover:bg-white/[0.02] flex flex-col text-left transition-all">
                   <div className="flex justify-between items-center mb-6">
                     <Ruler size={24} className="opacity-20 group-hover:neon-green-text transition-colors" />
                     <span className="text-[10px] technical-mono font-black neon-green-text uppercase tracking-widest">Dimension_Matrix</span>
@@ -136,7 +136,7 @@ export default function ProfilePage() {
                   </div>
                   <h4 className="text-xs font-black technical-mono uppercase tracking-widest mb-2">Physique_Target</h4>
                   <div className="flex justify-between items-end mt-auto">
-                    <p className="text-3xl font-black technical-mono italic">{athleteData.targetWeight}<span className="text-xs ml-1">{units === 'metric' ? 'KG' : 'LB'}</span></p>
+                    <p className="text-3xl font-black technical-mono italic">{athleteData?.targetWeight}<span className="text-xs ml-1">{units === 'metric' ? 'KG' : 'LB'}</span></p>
                     <ChevronRight size={14} />
                   </div>
                </div>

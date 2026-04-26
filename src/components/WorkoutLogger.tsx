@@ -2,12 +2,19 @@
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { CheckCircle2, ClipboardList, Zap, Brain, Scale, Send } from 'lucide-react';
+import { ClipboardList, Send } from 'lucide-react';
+
+interface WorkoutLogData {
+  distance: string;
+  duration: string;
+  rpe: number;
+  mentalState: string;
+}
 
 interface WorkoutLoggerProps {
   workoutId: string;
   type: string;
-  onComplete: (data: any) => void;
+  onComplete: (data: WorkoutLogData) => void;
 }
 
 export default function WorkoutLogger({ workoutId, type, onComplete }: WorkoutLoggerProps) {

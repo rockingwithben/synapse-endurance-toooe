@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from 'motion/react';
+import type { ReactNode } from 'react';
 import { 
   Calendar,
   Waves,
@@ -85,7 +86,7 @@ export default function DailyBriefing({ status, protocol, lang = 'EN' }: { statu
   );
 }
 
-function ProtocolItem({ phase, category, title, desc, active, icon }: { phase: string, category: string, title: string, desc: string, active?: boolean, icon: any }) {
+function ProtocolItem({ phase, category, title, desc, active, icon }: { phase: string, category: string, title: string, desc: string, active?: boolean, icon: ReactNode }) {
   return (
     <div className={`relative pl-5 py-1 transition-all ${active ? 'border-l-2 border-neon-green' : 'border-l-2 border-white/5 hover:border-white/20'}`}>
       <div className="flex items-center gap-2 mb-1">
